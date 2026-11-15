@@ -211,6 +211,8 @@ Comparing across releases is vital to see not only how addoption is increasing o
 
 Main limit currently is only 28 countries currently pass the thresholds to be included. I am optimistic in later releases where aggregation is done by month and not week this is less of an issue.
 
+Have updated research question since
+
 ## Rebuilding Occupation Shares (v3-v5)
 
 Numbers come from src/rebuild_occupation_shares.py
@@ -242,17 +244,32 @@ The focus has shifted to explaining the differences between countries much less 
 - H1: Median difference in non-technical usage share is not zero(predicting an increase)
 - Wilcoxon signed-rank test on the 24 paired countries, using alpha = 0.05
 
-**Hypothesis 2: ICT employment share is correlated with non-technical share**
-- H0:ρ = 0
-- H1:ρ ≠ 0
-- Spearman coefficient on v6(May 2026), alpha = 0.05
-- predicting negative, but no v3 value to go off of
 
-**Hypothesis 3: Services employment share is correlated with non-techincal share**
+**Hypothesis 2: Services employment share is correlated with non-technical share(World Bank Data)**
 - H0:ρ = 0
 - H1:ρ ≠ 0
 - Spearman coefficient on v6(May 2026), alpha = 0.05
 - predicting positive, ρ=0.30 in v3
+
+**Hypothesis 3: Clerical, Service, and Sales employment share is correlated with non-technical share(ILO modeled estimates)**
+- H0:ρ = 0
+- H1:ρ ≠ 0
+- Spearman coefficient on v6(May 2026), alpha = 0.05
+- The ICT metric was replaced, since no clean ICT measure was available
+- ISCO-08 groups 4(clerical support), and 5(service and sales) as a share of total employment, using ILO modeled estimates from 2025.
+
+**Hypothesis 4: Adoption beyond developers is correlated to non-technical share**
+- H0:ρ = 0
+- H1:ρ ≠ 0
+- Spearman coefficient on v6(May 2026), alpha = 0.05
+- Residual of log usage per capita(v6 May 2026) on log developers per 100k(Github Innovation Graph)
+
+**Hypothesis 5: English proficiency is correlated with non-technical share**
+- H0:ρ = 0
+- H1:ρ ≠ 0
+- Spearman coefficient on v6(May 2026), alpha = 0.05
+- EF English Proficiency Index 2025 score, countries where English is the main language were not scored. 
+
 
 ## Limiting Factors
 
@@ -293,11 +310,23 @@ Each gray line is a countries change, the blue represents the median across coun
 The rise among all of the non-technical groups suggest a major shift into non-technical usage. This could be a change in how Anthropic labeled data between v3 and v4, or seasonality from August to November. There was no one group that held the entire change which makes seasonality less likely however these causes cannot be ruled out. 
 
 
-**Hypothesis 2: ICT employment share is correlated with non-technical share**
-- Hypothesis 2 not yet tested, will be tested next week
-
-
-**Hypothesis 3: Services employment share is correlated with non-techincal share**
-- H3 yielded ρ = 0.335, and a p-value = 0.000184, with n = 120. Therefore we reject the null hypothesis and conclude that there is a positive relationship between services employment share and non-technical share. V3 found a ρ = 0.30 on 28 countries, v6 finds a ρ = 0.335. V6 was used for this hypothesis since there are more countries that fit the criteria since aggregation is done by month. This relationship however is moderate not strong, and it may overlap with GDP as countries that are richer tend to have a higher service employment share. 
+**Hypothesis 2: Services employment share is correlated with non-technical share(World Bank Data)**
+- H2 yielded ρ = 0.335, and a p-value = 0.000184, with n = 120. Therefore we reject the null hypothesis and conclude that there is a positive relationship between services employment share and non-technical share. V3 found a ρ = 0.30 on 28 countries, v6 finds a ρ = 0.335. V6 was used for this hypothesis since there are more countries that fit the criteria since aggregation is done by month. This relationship however is moderate not strong, and it may overlap with GDP as countries that are richer tend to have a higher service employment share. 
 
 When Production is excluded ρ = 0.39, but production is considered a technical category just not in the basket for v3-v5.
+
+**Hypothesis 3: Clerical, Service, and Sales employment share is correlated with non-technical share(ILO modeled estimates)**
+- H3 yielded ρ = 0.066, and a p-value = 0.4747, with n = 118. Therefore we fail to reject the null hypothesis and conclude there is no evidence of a meaningful relationship between clerical, service, and sales employment share with non-technical share. 
+
+- H3 differs from H2 because H3 uses data that measures the type of job people do, H2 measures what industry they are in regardless of the role they perform within that industry. H2 uses World Bank Data, H3 uses ILO data.
+
+- H3 uses ILOSTAT EMP_2EMP_SEX_OCU_NB_A-20261114T2200.csv.gz
+
+**Hypothesis 4: Adoption beyond developers is correlated to non-technical share**
+- H4 yielded ρ = 0.558, and a p-value = 4.22e-11, with n = 119. Therefore we reject the null hypothesis and conclude that there is a positive relationship between adoption beyond developers and non-technical share. H4 measures how much more or less a country uses Claude based on the number of developers would suggest its usage. It is calculated by fitting a line between developer density and Claude usage per capita across the tested countries, then taking each country's residual. In other words testing whether usage beyond developers is mostly non-technical usage. Part of the relationship may be explained by large usage countries having more occupation groups published.
+
+**Hypothesis 5: English proficiency is correlated with non-technical share**
+- H5 ρ = 0.078, and a p-value = 0.439, with n = 100. Therefore we fail to reject the null hypothesis and conclude there is no evidence of a menaingful relationship between English proficieny and non-technical share. 
+
+- Data: EF English Proficiency Index 2025, reproduced on Wikipedia.
+
