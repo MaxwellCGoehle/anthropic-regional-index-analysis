@@ -17,4 +17,7 @@ Week 7 + 8:
 Rebuilt non-technical logic across releases 3-5, and created hypothesis to test.
 
 Week 9:
-Test H1, H3 and comment on results.
+Test H1, H2 and comment on results.
+
+Week 10:
+Test H3, H4, H5 and comment on results.
