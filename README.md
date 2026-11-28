@@ -21,3 +21,6 @@ Test H1, H2 and comment on results.
 
 Week 10:
 Test H3, H4, H5 and comment on results.
+
+Week 11 + 12:
+Model and comment on results.
