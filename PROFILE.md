@@ -330,3 +330,76 @@ When Production is excluded ρ = 0.39, but production is considered a technical 
 
 - Data: EF English Proficiency Index 2025, reproduced on Wikipedia.
 
+## Modeling Procedures
+
+- Model is created to predict non-technical share for a country.
+- Modeling was done using linear regression (OLS) with HC3 standard errors for coefficients and p-values, and repeated 10-fold cross-validation for out-of-sample R².
+- Data is v6 which contains 2 months: April and May. These 2 months were then averaged together to reduce noise, this is the data set that was used for modeling. 113 countries are included in this dataset.
+
+- Predictors are as follows:
+    - adoption beyond developers: how much more Claude a country uses than it's developer density predicts
+    - services employment share
+    - log GDP per capita
+    - published groups: how many occupation groups v6 published for the country
+
+- Baseline is a set of all 4 predictors, simple is a set of adoption beyond developers, and published groups. 
+
+- numbers come form src/model.py
+
+## Model Selection
+
+| model | adjusted R² | CV R² |
+|---|---|---|
+| baseline | 0.310 | 0.271 |
+| simple | 0.297 | 0.273 |
+
+- The simple model predicts as well as the baseline on unseen data with half of the predictors, therefore it is the chosen model.
+- Exploratory check: All 15 combinations of the 4 predictors was inspected. Every top combination included adoption beyond developers and the simple model was beaten by the top combination by only 0.013. 
+
+## Model Results
+
+- Adoption beyond developers is the main predictor, from the model it has a coefficient of 3.35, with a p-value < 0.001. Published group is significant, but the effect is small in comparison. 
+- For a country it hasnt seen, the model's prediction is off by about 1.8 percentage points on average. This compares to about 2.2 percentage points if you simply guessed the average for each country. This is about an 18% reduction.
+- The model explains about 27% of the differences between countries on unseen data. 
+
+## Robustness
+
+| run | n | CV R² | adoption coef | p |
+|---|---|---|---|---|
+| full sample | 113 | 0.273 | 3.35 | < 0.001 |
+| April only | 113 | 0.180 | 3.01 | < 0.001 |
+| May only | 119 | 0.293 | 3.68 | < 0.001 |
+| 18+ groups | 58 | 0.238 | 2.54 | 0.003 |
+| without basket countries | 90 | 0.191 | 3.19 | < 0.001 |
+| without 5 largest residuals | 108 | 0.369 | 3.43 | < 0.001 |
+
+Adoption beyond developers is consistent across months and different set of countries. 
+
+
+## Residuals
+
+| more technical than expected | residual | | less technical than expected | residual |
+|---|---|---|---|---|
+| TUN | -9.5 | | NGA | 5.6 |
+| ISR | -6.1 | | KGZ | 5.0 |
+| KHM | -5.2 | | IRQ | 4.3 |
+| EGY | -5.0 | | JAM | 4.3 |
+| MDG | -4.4 | | IRL | 4.1 |
+
+The overall gaps are small the model is off at worst 9.5 percentage points. 
+
+
+## Takeaways
+
+Non-technical usage is a growing portion of Claude as can be seen in usage from v3 to v5 all of the 24 countries I could track usage shifted more towards non-technical. My goal was to explain why countries share of usage between technical and non-technical is different and what factors could explain this difference. The biggest factor I found was whether Claude has spread beyond the developer base within a country. Countries that use Claude more than their developer count predicts more non-technical usage.
+
+This takeaway may seem obvious however that finding is significant, more and more non-developers use tools such as Claude and others to facilitate the technical aspects to projects that prior was never an option. So the extra usage could have easily been technical, but it is not. 
+
+Other factors that were tested added little. Wealth and services employment dropped out once adoption beyond developers was in the model, and the share of clerical/sales jobs, and English proficiency showed no relationship at all.
+
+For Anthropic this models provides a glimpse into where Claude has been adopted by non-developers and where it as not, this can help target marketing campaigns or help make informed decisions on how to improve the product. 
+
+The next steps to the model would be to model each occupation group seperately instead of treating the overall group as non-technical, and continue to develop the model as further releases provide more data and possible new information. 
+
+
+
