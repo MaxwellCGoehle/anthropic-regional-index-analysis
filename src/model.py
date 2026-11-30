@@ -11,6 +11,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score, mean_absolute_error
 from sklearn.model_selection import KFold, cross_val_predict
 from itertools import combinations
+import matplotlib.pyplot as plt
 
 data_path = Path(__file__).resolve().parent.parent / "data"
 technical_groups = ["Computer and Mathematical", "Life, Physical, and Social Science", "Production"]
@@ -161,3 +162,20 @@ for size in range(1, len(candidates) + 1):
 
 print("\nall combinations:")
 print(pd.DataFrame(search_results).sort_values("cv_r2", ascending=False).round(3).to_string(index=False))
+
+# scatter plot to show usage beyond developers vs non-technical share
+figures_path = Path(__file__).resolve().parent.parent / "figures"
+
+fig, ax = plt.subplots(figsize=(6, 5))
+ax.scatter(model_data["beyond_developers"], model_data["non_tech_share"], color="gray", s=20)
+
+# add trend line
+slope, intercept = np.polyfit(model_data["beyond_developers"], model_data["non_tech_share"], 1)
+trend_x = np.linspace(model_data["beyond_developers"].min(), model_data["beyond_developers"].max(), 100)
+ax.plot(trend_x, intercept + slope * trend_x, color="blue", linewidth=2)
+
+ax.set_xlabel("Adoption beyond developers (log usage above developer prediction)")
+ax.set_ylabel("Non-technical share in %")
+ax.set_title("More usage beyond developers, more non-technical work")
+
+fig.savefig(figures_path / "result_figures" / "model_scatter.png", dpi=200, bbox_inches="tight")
